@@ -1,0 +1,97 @@
+export const PROJECT = {
+  name: "QuietLine",
+  discipline: "Agentic AI × cybersecurity",
+  role: "Solo build — pipeline design, front end, Node/Twilio backend, evaluation",
+  stack: "React 19 · TypeScript · Vite · Tailwind CSS v4 · hand-rolled SVG · Node 22 backend · Twilio Voice webhooks",
+  summary:
+    "Designed a four-agent defense pipeline that turns masked call telemetry and abuse reports into explainable, human-approved containment plans for call-bombing campaigns. Built a real-time React operations console, a guided replay and a 200-session synthetic evaluation workbench, plus an optional zero-dependency Node backend that moves the risk engine server-side, streams snapshots over SSE and ingests metadata-only Twilio Voice webhooks. Approval arms a time-boxed press-1 challenge for unknown callers while allowlisted callers keep ringing; no audio is recorded.",
+  bullets: [
+    "Designed a four-agent defense pipeline (Listener → Detective → Strategist → Dispatcher) that converts masked call telemetry and abuse reports into explainable, policy-gated containment plans.",
+    "Built a real-time React and TypeScript operations console with a synthetic 1× stream, 250 ms ticks, sliding-window risk re-scoring and a masked per-call review table; incidents escalate to a human gate at risk ≥ 0.80 before any action can run.",
+    "Built a zero-dependency Node backend that moves the risk engine server-side, streams snapshots over SSE and validates Twilio Voice webhook signatures (HMAC-SHA1); approval arms a time-boxed TwiML press-1 challenge for unknown callers while allowlisted callers still ring.",
+    "Kept the pipeline metadata-only by design: caller number, time, duration and status are the only inputs; no audio is requested, received or stored, caller IDs are masked in snapshots and records, and metadata is held in memory under a retention window.",
+    "Implemented an evaluation workbench (n = 200 sessions, 28 hard negatives) with a threshold explorer for precision, recall, F1 and ROC-AUC, documenting the precision/recall trade-off rather than a single accuracy number.",
+    "Made the work reproducible and inspectable: a deterministic replay of three campaign archetypes, a backend demo source, signed-webhook integration tests, portable Markdown incident records, a copy-ready brief and a 60-second pitch.",
+    "Hand-rolled responsive SVG charts at real pixel size, raised muted text to AA contrast, and added reduced-motion behavior with no chart or UI-kit dependency.",
+  ],
+  pitch:
+    "Call-bombing is a distributed harassment pattern, so blocking one caller ID solves nothing. I designed QuietLine, a four-agent defense pipeline where one agent normalizes a live call-event stream, one correlates the campaign and quantifies risk, one drafts a least-intervention response grounded in policy, and one acts only after a human approves. The dashboard runs instantly on a synthetic real-time source, and I also built a zero-dependency Node backend that moves the risk engine server-side, streams snapshots over SSE and ingests metadata-only Twilio Voice webhooks with signature validation. When an operator approves, the backend answers unknown callers with a press-1 challenge while allowlisted callers keep ringing, and screening lifts automatically at the end of its TTL. No call audio is recorded at any point. I also added a guided replay and a 200-session synthetic benchmark so the pipeline is inspectable and its precision and recall trade-offs are explicit. The next step is calibrating on lawfully collected real metadata and adding adapters for providers such as Exotel or Plivo.",
+} as const;
+
+export const CAPTURE_FILENAME = "quietline-case-study.md";
+
+const NOT_CLAIMED = [
+  "No production Twilio number is registered by this build. A Twilio Voice adapter is included and its Twilio mode is covered by signed-webhook integration tests; live traffic appears only after you add your own credentials and a number you control.",
+  "No LLM is called at runtime; the agent hand-offs, plans and scores are deterministic, typed logic.",
+  "No call audio is requested, received or stored. Only call metadata (caller number, time, duration and status) is handled, in server memory, with a retention window; this is not a certified compliance product.",
+  "No real phone numbers, recordings or scraped call-bombing directories are used in the demo data.",
+  "The evaluation benchmark is synthetic, and console latencies are measured from the browser event loop or from the backend's receipt of webhook metadata / demo generation — not from carrier signaling. They are not claims of field performance.",
+];
+
+export function buildProjectBriefMarkdown(): string {
+  const bullets = PROJECT.bullets.map((bullet) => `- ${bullet}`).join("\n");
+  const notClaimed = NOT_CLAIMED.map((line) => `- ${line}`).join("\n");
+
+  return [
+    `# ${PROJECT.name} — ${PROJECT.discipline}`,
+    "",
+    `**Role:** ${PROJECT.role}  `,
+    `**Stack:** ${PROJECT.stack}`,
+    "",
+    "## Summary",
+    "",
+    PROJECT.summary,
+    "",
+    "## Resume bullets",
+    "",
+    bullets,
+    "",
+    "## 60-second interview pitch",
+    "",
+    PROJECT.pitch,
+    "",
+    "## Pipeline",
+    "",
+    "1. **Listener** — normalizes masked call events and abuse reports into short windows; extracts velocity, identity dispersion, answer behavior and duration.",
+    "2. **Detective** — scores the session against hard negatives, builds a caller-ID/prefix graph, and returns calibrated risk with reason codes.",
+    "3. **Strategist** — retrieves carrier and privacy policy, ranks responses by impact and interference, and drafts a scoped plan without execution rights.",
+    "4. **Human gate** — an operator must approve, edit or decline the plan. A timeout means keep monitoring.",
+    "5. **Dispatcher** — checks hard constraints, executes only the approved actions within a fixed scope and TTL, and seals the incident record.",
+    "",
+    "## The live console",
+    "",
+    "Two interchangeable sources feed one dashboard. Synthetic mode runs entirely in the browser at a 1× clock: call attempts arrive on a 250 ms tick, risk is recomputed from sliding-window features (ring rate vs baseline, caller-ID dispersion, short-call share, corroborating reports) and the incident escalates to the human gate at the configured threshold (default 0.80). Backend mode subscribes over SSE to the Node service in server/. That service can run a demo generator or ingest metadata from Twilio Voice webhooks, re-scores risk server-side and holds the gate state. Nothing external executes without an operator decision.",
+    "",
+    "## Telephony path (optional, Twilio Voice)",
+    "",
+    "Caller -> rented Twilio number -> Voice webhook (caller number, time, duration, status) -> QuietLine backend -> SSE -> dashboard. The webhook is validated with Twilio's HMAC-SHA1 signature scheme when TWILIO_AUTH_TOKEN is set; Twilio mode refuses to start without that secret. While screening is armed (only after an operator approves), unknown callers receive a TwiML Gather press-1 challenge; allowlisted callers are dialed to PROTECTED_NUMBER, and callers who pass the challenge are bridged. Screening expires after SCREENING_TTL_SECONDS (default 900 s for real calls). The downloadable incident record states its source, provenance and scope limits.",
+    "",
+    "## Privacy: metadata only",
+    "",
+    "Detection uses call metadata only: no audio is requested, received, stored or transcribed. TwiML responses contain only call-control instructions; the server never reads recording fields and never asks Twilio to record a call. Caller IDs are used in memory for dispersion, allowlists and challenges, masked in snapshots and trace lines, and pruned after CALL_RETENTION_SECONDS (default 1800 s). If recordings were ever added: only on your own test number, with a spoken consent notice at the start, stored securely. That is out of scope for this build.",
+    "",
+    "## The guided replay",
+    "",
+    "A deterministic replay of three synthetic archetypes: a weekend burst flood, a low-and-slow campaign, and a spoofed campaign against a clinic's on-call rota. Each tab loads the incident at the approval gate; the replay control animates the whole hand-off. Approving or declining writes a decision record that can be exported as Markdown.",
+    "",
+    "## Evaluation workbench",
+    "",
+    "A seeded synthetic benchmark of 200 sessions (40 campaigns, 132 benign sessions, 28 bursty but legitimate hard negatives) drives a threshold explorer for precision, recall, F1 and ROC-AUC. The scores are generated, not learned. The point is to show how the operating threshold changes who pays for the error: an alerted human reviewer, or a person whose line is left ringing.",
+    "",
+    "## Scope and honesty",
+    "",
+    notClaimed,
+    "",
+    "### Limits and next steps",
+    "",
+    "- Twilio adapter included; no number is registered in this build. Exotel, Plivo or Knowlarity need their own webhook and call-control adapters; the engine ingestion path is shared.",
+    "- Calibrate a risk model on lawfully collected, labelled call detail records, and freeze a holdout split before tuning anything.",
+    "- Add an append-only audit store, auth/SSO on operator routes, rate limiting and alerting; the server keeps its state in memory only.",
+    "- Measure false-positive harm next to detection and latency; this is not a certified compliance product.",
+    "",
+    "---",
+    "",
+    "Built as a portfolio project. Synthetic data only. No call-bombing service was visited, scraped or contacted.",
+    "",
+  ].join("\n");
+}

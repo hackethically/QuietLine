@@ -1,0 +1,15 @@
+{
+  "name": "quietline-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "QuietLine telephony ingestion, SSE snapshots and human-approved screening (Twilio Voice adapter; metadata only)",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "start": "node src/index.mjs",
+    "dev": "node --watch src/index.mjs",
+    "test": "node --test test/*.test.mjs"
+  }
+}
