@@ -31,3 +31,4 @@ coverage/
 test-results/
 playwright-report/
 "database_credentials.json" 
+database_credentials.json
