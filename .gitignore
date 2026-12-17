@@ -30,3 +30,4 @@ coverage/
 .qa/
 test-results/
 playwright-report/
+"database_credentials.json" 
